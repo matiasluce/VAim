@@ -140,15 +140,19 @@ kbd {
     flex: 1;
 }
 @media (min-height: 880px) {
-    .scn-grid .scenario-card { padding: 1.5rem; }
-    .scn-grid .scenario-card h3 { font-size: 1.6rem; line-height: 1.1; }
-    .scn-grid .scenario-card .scn-icon { width: 3.5rem; height: 3.5rem; font-size: 1.6rem; }
-    .scn-grid .scenario-card .text-xs { font-size: 0.9rem; line-height: 1.5; }
-    .scn-grid .scenario-card > p { margin-top: 1rem; }
+    .scn-grid .scenario-card { padding: 1.25rem; }
+    .scn-grid .scenario-card h3 { font-size: 1.3rem; line-height: 1.1; }
+    .scn-grid .scenario-card .scn-icon { width: 3rem; height: 3rem; font-size: 1.4rem; }
+    .scn-grid .scenario-card .text-xs { font-size: 0.85rem; line-height: 1.5; }
+    .scn-grid .scenario-card > p { margin-top: 0.75rem; }
 }
 @media (min-height: 1000px) {
     .scn-grid .scenario-card { padding: 1.75rem; }
+    .scn-grid .scenario-card h3 { font-size: 1.4rem; }
+    .scn-grid .scenario-card .scn-head { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+    .scn-grid .scenario-card .scn-icon { width: 3.5rem; height: 3.5rem; font-size: 1.6rem; }
     .scn-grid .scenario-card .text-xs { font-size: 1rem; }
+    .scn-grid .scenario-card > p { margin-top: 1rem; }
 }
 
 @media (max-height: 760px) {

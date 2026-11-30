@@ -22,6 +22,10 @@ Trainer.State = (function () {
         scenarioType: 'static',
         activeScenario: 'gridshot',
         sessionDuration: 30,
+        difficulty: 'normal',    // key of Config.DIFFICULTIES
+        mode: 'single',          // 'single' or a key of Config.ROUTINES
+        routine: null,           // active routine progress (see Game)
+        scoreCarry: 0,           // fractional points carried between frames
         isPlaying: false,
         isPaused: false,
 

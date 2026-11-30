@@ -110,7 +110,7 @@ Trainer.Targets = (function () {
             const bounds = scn.bounds;
             t.mesh.position.set(rnd(bounds.xMin, bounds.xMax), rnd(bounds.yMin, bounds.yMax), tz);
             const angle = Math.random() * Math.PI * 2;
-            const speed = (scn.type === 'idle' ? 0.7 : 1.6) + Math.random() * 1.2;
+            const speed = ((scn.type === 'idle' ? 0.7 : 1.6) + Math.random() * 1.2) * (scn.speedMul || 1);
             t.vx = Math.cos(angle) * speed;
             t.vy = Math.sin(angle) * speed * 0.55;
             t.steerTimer = 0;
@@ -119,6 +119,9 @@ Trainer.Targets = (function () {
             t.mesh.position.set(0, rnd(bounds.yMin, bounds.yMax), tz);
             t.dir = Math.random() < 0.5 ? -1 : 1;
             t.moveTimer = rnd(0.3, 1.1);
+        } else if (scn.type === 'flick') {
+            showFlickTarget(t);
+            return;
         } else if (scn.type === 'peek') {
             // Starts hidden; update() shows it for a short exposure window.
             t.peekState = 'hidden';
@@ -129,6 +132,31 @@ Trainer.Targets = (function () {
 
         t.spawnTime = performance.now();
         t.mesh.visible = true;
+    }
+
+    // Flick & Return: the 'home' ball sits at the starting view direction, the
+    // 'flick' ball far to the side. Only one of them is visible at a time.
+    function showFlickTarget(t) {
+        const scn = t.scenario;
+        if (scn.role === 'home') {
+            t.mesh.position.set(0, 0, Trainer.Config.TARGET_Z);
+        } else {
+            const b = scn.bounds;
+            const side = Math.random() < 0.5 ? -1 : 1;
+            t.mesh.position.set(side * rnd(scn.minFlick, b.xMax), rnd(b.yMin, b.yMax), Trainer.Config.TARGET_Z);
+        }
+        t.spawnTime = performance.now();
+        t.mesh.visible = true;
+    }
+
+    // After a hit: flick targets hand over to the other one, the rest respawn in place.
+    function respawn(t) {
+        if (t.scenario.type !== 'flick') { place(t); return; }
+        t.mesh.visible = false;
+        const all = Trainer.State.targets;
+        for (let i = 0; i < all.length; i++) {
+            if (all[i] !== t) showFlickTarget(all[i]);
+        }
     }
 
     // Min center-to-center distance between two balls: no intersection + margin
@@ -198,7 +226,7 @@ Trainer.Targets = (function () {
         const h = t.scenario.size;
         const dHead = raySphereHit(ray, c, h);
         if (t.scenario.shape !== 'agent') {
-            return dHead !== null ? { dist: dHead, zone: 'sphere' } : null;
+            return dHead !== null ? { dist: dHead, zone: t.scenario.role === 'home' ? 'home' : 'sphere' } : null;
         }
         if (dHead !== null) return { dist: dHead, zone: 'head' };
         const b = agentBody(h);
@@ -236,7 +264,14 @@ Trainer.Targets = (function () {
 
     function prepare(scenarioKey) {
         clear();
-        const scn = Trainer.Config.SCENARIOS[scenarioKey];
+        const scn = Trainer.Config.effectiveScenario(scenarioKey, Trainer.State.difficulty);
+        if (scn.type === 'flick') {
+            const home = makeTarget(Object.assign({}, scn, { size: scn.homeSize, color: scn.homeColor, role: 'home' }));
+            const flick = makeTarget(Object.assign({}, scn, { role: 'flick' }));
+            Trainer.State.targets.push(home, flick);
+            place(home);
+            return;
+        }
         const count = scn.type === 'static' ? scn.targetCount : 1;
         for (let i = 0; i < count; i++) {
             const t = makeTarget(scn);
@@ -316,7 +351,7 @@ Trainer.Targets = (function () {
             t.moveTimer = 0.3 + Math.random() * 1.1;
             if (Math.random() < 0.7) t.dir *= -1;
         }
-        const speed = 2.6 + Math.random() * 1.4;
+        const speed = (2.6 + Math.random() * 1.4) * (t.scenario.speedMul || 1);
         t.mesh.position.x += t.dir * speed * dt;
         const x = t.mesh.position.x;
         if (x >= t.scenario.bounds.xMax) { t.mesh.position.x = t.scenario.bounds.xMax; t.dir = -1; }
@@ -350,6 +385,7 @@ Trainer.Targets = (function () {
     return {
         raycast: raycast,
         flash: flash,
+        respawn: respawn,
         prepare: prepare,
         prepareIdle: prepareIdle,
         place: place,

@@ -12,7 +12,9 @@ Trainer.UI = (function () {
         tabBtnActive: 'px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-valRed border-b-2 border-valRed',
         tabBtnIdle: 'px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-slate-400 hover:text-white border-b-2 border-transparent',
         durActive: 'dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valRed text-white',
-        durIdle: 'dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white'
+        durIdle: 'dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white',
+        diffActive: 'diff-btn px-4 py-1.5 text-sm font-bold rounded bg-valRed text-white',
+        diffIdle: 'diff-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white'
     };
 
     let hudAccVal = null;
@@ -32,6 +34,23 @@ Trainer.UI = (function () {
         Object.keys(Trainer.Config.SCENARIOS).forEach(function (k) {
             $('card-' + k).addEventListener('click', function () { selectScenario(k); });
         });
+
+        // Difficulty
+        Object.keys(Trainer.Config.DIFFICULTIES).forEach(function (k) {
+            $('diff-' + k).addEventListener('click', function () { setDifficulty(k); });
+        });
+
+        // Routines: the card selects routine mode, the dropdown picks which one
+        const routineSel = $('routine-select');
+        Object.keys(Trainer.Config.ROUTINES).forEach(function (k) {
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = Trainer.Config.ROUTINES[k].label;
+            routineSel.appendChild(opt);
+        });
+        routineSel.value = Trainer.Config.ROUTINES[Trainer.State.mode] ? Trainer.State.mode : 'warmup';
+        routineSel.addEventListener('change', selectRoutine);
+        $('card-routine').addEventListener('click', selectRoutine);
 
         $('dur-15').addEventListener('click', function () { setDuration(15); });
         $('dur-30').addEventListener('click', function () { setDuration(30); });
@@ -92,7 +111,7 @@ Trainer.UI = (function () {
         $('btn-pause-restart').addEventListener('click', function () { Trainer.Game.restart(); });
         $('btn-pause-finish').addEventListener('click', function () { Trainer.Game.finish(); });
         $('btn-pause-quit').addEventListener('click', function () { Trainer.Game.toMenu(); });
-        $('btn-sum-restart').addEventListener('click', function () { Trainer.Game.restart(); });
+        $('btn-sum-restart').addEventListener('click', function () { Trainer.Game.summaryPrimary(); });
         $('btn-sum-menu').addEventListener('click', function () { Trainer.Game.toMenu(); });
     }
 
@@ -110,6 +129,7 @@ Trainer.UI = (function () {
 
     function selectScenario(key) {
         Trainer.State.activeScenario = key;
+        Trainer.State.mode = 'single';
         document.querySelectorAll('.scenario-card').forEach(function (card) {
             card.classList.remove('border-valRed', 'val-scn-active');
             card.classList.add('border-slate-800');
@@ -127,6 +147,44 @@ Trainer.UI = (function () {
         });
         const id = seconds === 0 ? 'dur-inf' : 'dur-' + seconds;
         $(id).className = CLASSES.durActive;
+        updateRoutineMeta();
+    }
+
+    function setDifficulty(key) {
+        if (!Trainer.Config.DIFFICULTIES[key]) return;
+        Trainer.State.difficulty = key;
+        Trainer.Storage.saveSettings();
+        Object.keys(Trainer.Config.DIFFICULTIES).forEach(function (k) {
+            $('diff-' + k).className = k === key ? CLASSES.diffActive : CLASSES.diffIdle;
+        });
+    }
+
+    // Routine card: selects routine mode with the chosen routine
+    function selectRoutine() {
+        const key = $('routine-select').value;
+        if (!Trainer.Config.ROUTINES[key]) return;
+        Trainer.State.mode = key;
+        document.querySelectorAll('.scenario-card').forEach(function (card) {
+            card.classList.remove('border-valRed', 'val-scn-active');
+            card.classList.add('border-slate-800');
+        });
+        const card = $('card-routine');
+        card.classList.remove('border-slate-800');
+        card.classList.add('border-valRed', 'val-scn-active');
+        updateRoutineMeta();
+    }
+
+    function updateRoutineMeta() {
+        const el = $('routine-meta');
+        if (!el) return;
+        const r = Trainer.Config.ROUTINES[$('routine-select').value];
+        if (!r) return;
+        const dur = Trainer.State.sessionDuration || 30;
+        const total = r.steps.length * dur;
+        const m = Math.floor(total / 60);
+        const sec = total % 60;
+        el.textContent = r.steps.length + ' ejercicios · ' + m + ':' + String(sec).padStart(2, '0') + ' min';
+        $('card-routine').title = r.steps.map(function (k) { return Trainer.Config.SCENARIOS[k].label; }).join(' → ');
     }
 
     /* ------------------------------------------------------------
@@ -313,6 +371,7 @@ Trainer.UI = (function () {
         $('chk-sound').checked = s.soundEnabled;
         $('vol').value = s.volume;
         setDuration(Trainer.State.sessionDuration);
+        setDifficulty(Trainer.State.difficulty);
         selectScenario(Trainer.State.activeScenario);
     }
 
@@ -439,7 +498,7 @@ Trainer.UI = (function () {
 
     function showSummary(scnKey, m) {
         const cfg = Trainer.Config.SCENARIOS[scnKey];
-        $('sum-mode-title').innerText = cfg.label + ' — COMPLETADO';
+        $('sum-mode-title').innerText = m.routine ? 'RUTINA ' + (m.routine.index + 1) + '/' + m.routine.count + ' — ' + cfg.label : cfg.label + ' — COMPLETADO';
         $('sum-score').innerText = m.score;
         $('sum-acc-label').innerText = m.primaryLabel;
         $('sum-accuracy').innerText = m.primary;
@@ -447,8 +506,17 @@ Trainer.UI = (function () {
         $('sum-kps').innerText = m.third;
 
         const rows = m.details.slice();
+        rows.push(['Dificultad', (Trainer.Config.DIFFICULTIES[Trainer.State.difficulty] || {}).label || 'Normal']);
         rows.push(['Mejor puntaje', m.recordScore + ' pts']);
         rows.push(['Rango', m.grade]);
+        const rt = m.routine;
+        if (rt && rt.last) {
+            rt.results.forEach(function (r) {
+                rows.push([Trainer.Config.SCENARIOS[r.scn].label, r.score + ' pts']);
+            });
+            rows.push(['TOTAL RUTINA', rt.total + ' pts']);
+        }
+        $('sum-restart-label').innerText = rt ? (rt.last ? 'REPETIR RUTINA' : 'SIGUIENTE') : 'REINTENTAR';
 
         const body = $('sum-details-body');
         body.innerHTML = '';

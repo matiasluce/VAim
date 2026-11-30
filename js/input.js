@@ -183,7 +183,7 @@ Trainer.Input = (function () {
         Trainer.Audio.hit();
         s.hits++;
         if (zone === 'head') s.headshots++;
-        s.score += Trainer.Config.HIT_POINTS[zone] || 100;
+        Trainer.Game.addScore(Trainer.Config.HIT_POINTS[zone] || 100);
 
         s.reactionTimesMs.push(performance.now() - t.spawnTime);
 
@@ -193,7 +193,7 @@ Trainer.Input = (function () {
         Trainer.UI.showHitmarker();
 
         // Respawn the same mesh (reposition only)
-        Trainer.Targets.place(t);
+        Trainer.Targets.respawn(t);
     }
 
     function onKeyDown(e) {

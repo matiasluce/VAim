@@ -20,6 +20,7 @@ Trainer.Storage = (function () {
                 State.settings = Object.assign({}, Trainer.Config.DEFAULT_SETTINGS, data);
                 State.settings.crosshair = Object.assign({}, Trainer.Config.DEFAULT_SETTINGS.crosshair, data.crosshair || {});
                 if (typeof data.sessionDuration === 'number') State.sessionDuration = data.sessionDuration;
+                if (Trainer.Config.DIFFICULTIES[data.difficulty]) State.difficulty = data.difficulty;
             }
         } catch (e) { /* corrupted / unavailable storage — keep defaults */ }
 
@@ -42,7 +43,8 @@ Trainer.Storage = (function () {
             return x && num(x.t) && scenarios[x.scn] && num(x.score) && num(x.acc) && num(x.kps);
         }).map(function (x) {
             return { t: x.t, scn: x.scn, dur: num(x.dur) ? x.dur : 0, score: x.score, acc: x.acc,
-                     kps: x.kps, rt: num(x.rt) ? x.rt : 0, sens: num(x.sens) ? x.sens : 0, dpi: num(x.dpi) ? x.dpi : 0 };
+                     kps: x.kps, rt: num(x.rt) ? x.rt : 0, sens: num(x.sens) ? x.sens : 0, dpi: num(x.dpi) ? x.dpi : 0,
+                     diff: Trainer.Config.DIFFICULTIES[x.diff] ? x.diff : 'normal' };
         }).sort(function (a, b) { return a.t - b.t; }).slice(-HIST_MAX);
     }
 
@@ -79,7 +81,7 @@ Trainer.Storage = (function () {
 
     function saveSettings() {
         const s = Trainer.State.settings;
-        const payload = Object.assign({}, s, { sessionDuration: Trainer.State.sessionDuration });
+        const payload = Object.assign({}, s, { sessionDuration: Trainer.State.sessionDuration, difficulty: Trainer.State.difficulty });
         try { localStorage.setItem(SET_KEY, JSON.stringify(payload)); } catch (e) { /* ignore */ }
     }
 

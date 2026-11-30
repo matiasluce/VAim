@@ -94,6 +94,7 @@ Trainer.History = (function () {
                 Math.round(x.acc) + '%',
                 x.kps.toFixed(1),
                 x.rt ? x.rt + ' ms' : '-',
+                (Trainer.Config.DIFFICULTIES[x.diff] || {}).label || 'Normal',
                 x.sens ? x.sens + ' / ' + x.dpi : '-'
             ];
             cells.forEach(function (c) {

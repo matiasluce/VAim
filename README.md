@@ -28,6 +28,21 @@ Requisitos: un navegador actual con WebGL y soporte de Pointer Lock.
 | Counter-Strafe Bot | Disparar contra un bot que cambia de dirección |
 | Headshot Line | Mantener la mira a la altura de la cabeza. Cabeza 150 pts, cuerpo 50 pts |
 | Strafe-Peek | Reaccionar a un enemigo que aparece, se mueve unos 1 s y se esconde |
+| Flick & Return | Flick a un objetivo lejano y regreso al blanco central (dirección inicial de la vista) |
+
+### Dificultad
+
+Fácil, Normal y Difícil escalan el tamaño y la velocidad de los objetivos. El puntaje se multiplica (×0.8, ×1 y ×1.25) para que los récords sigan siendo comparables. La dificultad se guarda y aparece en el historial.
+
+### Rutinas
+
+El escenario "Rutina" encadena varios ejercicios seguidos, cada uno con la duración elegida, y al final muestra el puntaje de cada paso y el total.
+
+| Rutina | Ejercicios |
+|---|---|
+| Calentamiento | Gridshot, Microflex, Smooth Tracking, Headshot Line, Strafe-Peek |
+| Flicks y reacción | Gridshot, Flick & Return, Strafe-Peek |
+| Duelos | Counter-Strafe Bot, Headshot Line, Strafe-Peek, Microflex |
 
 Duraciones: 15 s, 30 s, 60 s, 120 s o práctica infinita (se termina desde la pausa o con la tecla `F`).
 

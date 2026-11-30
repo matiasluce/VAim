@@ -9,12 +9,39 @@ Trainer.Game = (function () {
 
     let lastTime = 0;
 
+    // Starts a fresh run from the menu: a single scenario or a whole routine.
     function start() {
+        const State = Trainer.State;
+        const routine = Trainer.Config.ROUTINES[State.mode];
+        if (routine) {
+            // A routine needs a timed duration per step
+            if (State.sessionDuration === 0) Trainer.UI.setDuration(30);
+            State.routine = { key: routine.key, steps: routine.steps.slice(), index: 0, results: [], total: 0 };
+            State.activeScenario = routine.steps[0];
+        } else {
+            State.routine = null;
+        }
+        begin();
+    }
+
+    // Adds points scaled by the difficulty; fractions carry over so the score stays an integer.
+    function addScore(points) {
+        const State = Trainer.State;
+        const d = Trainer.Config.DIFFICULTIES[State.difficulty] || Trainer.Config.DIFFICULTIES.normal;
+        State.scoreCarry += points * d.score;
+        const whole = Math.floor(State.scoreCarry);
+        State.score += whole;
+        State.scoreCarry -= whole;
+    }
+
+    // Starts (or restarts) the current scenario, keeping any routine context.
+    function begin() {
         const State = Trainer.State;
         const scn = Trainer.Config.SCENARIOS[State.activeScenario];
 
         State.scenarioType = scn.type;
         State.score = 0;
+        State.scoreCarry = 0;
         State.hits = 0;
         State.misses = 0;
         State.headshots = 0;
@@ -31,7 +58,9 @@ Trainer.Game = (function () {
         Trainer.Scene.camera.rotation.set(0, 0, 0);
 
         Trainer.Targets.prepare(State.activeScenario);
-        Trainer.UI.enterGame(scn);
+        const r = State.routine;
+        const label = r ? scn.label + '  ·  ' + (r.index + 1) + '/' + r.steps.length : scn.label;
+        Trainer.UI.enterGame(Object.assign({}, scn, { label: label }));
         Trainer.UI.hideOverlays();
         State.isPlaying = true;
         State.isPaused = false;
@@ -42,12 +71,29 @@ Trainer.Game = (function () {
     }
 
     function restart() {
-        start();
+        begin();
+    }
+
+    function nextStep() {
+        const State = Trainer.State;
+        if (!State.routine) return;
+        State.routine.index++;
+        State.activeScenario = State.routine.steps[State.routine.index];
+        begin();
+    }
+
+    // Main button of the summary: next routine step, repeat the routine, or restart.
+    function summaryPrimary() {
+        const r = Trainer.State.routine;
+        if (r && r.index < r.steps.length - 1) nextStep();
+        else if (r) start();
+        else restart();
     }
 
     function toMenu() {
         const State = Trainer.State;
         State.isPlaying = false;
+        State.routine = null;
         if (document.pointerLockElement) document.exitPointerLock();
         Trainer.UI.showMenu();
         Trainer.Targets.prepareIdle();
@@ -91,8 +137,21 @@ Trainer.Game = (function () {
                 kps: metrics.kpsNum,
                 rt: metrics.rtNum,
                 sens: State.settings.valorantSens,
-                dpi: State.settings.dpi
+                dpi: State.settings.dpi,
+                diff: State.difficulty
             });
+        }
+        if (State.routine) {
+            const r = State.routine;
+            r.results.push({ scn: scnKey, score: State.score });
+            r.total += State.score;
+            metrics.routine = {
+                index: r.index,
+                count: r.steps.length,
+                results: r.results.slice(),
+                total: r.total,
+                last: r.index === r.steps.length - 1
+            };
         }
         metrics.isNewRecord = rec.isNew;
         metrics.recordScore = rec.prev ? rec.prev.score : State.score;
@@ -185,7 +244,7 @@ Trainer.Game = (function () {
 
         if (Trainer.Targets.raySphereHit(State.raycaster.ray, t.mesh.position, t.scenario.size) !== null) {
             State.onTargetFrames++;
-            State.score += 2;
+            addScore(2);
             const ndc = State.tmpVec3.copy(t.mesh.position).project(Trainer.Scene.camera);
             State.smoothnessSum += Math.hypot(ndc.x, ndc.y);
             if (Math.random() < 0.2) Trainer.Audio.tick();
@@ -245,6 +304,9 @@ Trainer.Game = (function () {
         onPause: onPause,
         onResume: onResume,
         finish: finish,
+        addScore: addScore,
+        nextStep: nextStep,
+        summaryPrimary: summaryPrimary,
         updateHUD: updateHUD,
         startLoop: startLoop
     };

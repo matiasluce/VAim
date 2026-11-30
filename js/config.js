@@ -104,8 +104,48 @@ Trainer.Config = {
             color: 0x38bdf8,
             headColor: 0xbae6fd,
             bounds: { xMin: -16, xMax: 16, yMin: 1.5, yMax: 5 }
+        },
+        flickreturn: {
+            key: 'flickreturn',
+            label: 'FLICK & RETURN',
+            icon: 'fa-arrows-left-right',
+            type: 'flick',
+            targetCount: 2,          // one "home" target + one flick target (only one visible at a time)
+            size: 1.3,               // flick target radius
+            color: 0xe879f9,
+            homeSize: 0.8,           // home target radius (fixed at the starting view direction)
+            homeColor: 0xffffff,
+            minFlick: 9,             // min horizontal distance of the flick target from the center
+            bounds: { xMin: -20, xMax: 20, yMin: -5, yMax: 12 }
         }
     },
-    // Points per hit zone ('sphere' = ball targets)
-    HIT_POINTS: { sphere: 100, head: 150, body: 50 }
+    // Points per hit zone ('sphere' = ball targets, 'home' = return target)
+    HIT_POINTS: { sphere: 100, head: 150, body: 50, home: 50 },
+
+    // Difficulty: scales target size and speed; the score multiplier keeps records comparable.
+    DIFFICULTIES: {
+        easy:   { key: 'easy',   label: 'Fácil',   size: 1.3,  speed: 0.8, score: 0.8 },
+        normal: { key: 'normal', label: 'Normal',  size: 1,    speed: 1,   score: 1 },
+        hard:   { key: 'hard',   label: 'Difícil', size: 0.75, speed: 1.3, score: 1.25 }
+    },
+
+    // Routines: scenarios played back to back (each one lasts the selected duration)
+    ROUTINES: {
+        warmup: { key: 'warmup', label: 'Calentamiento', steps: ['gridshot', 'microflex', 'tracking', 'headshotline', 'strafepeek'] },
+        flicks: { key: 'flicks', label: 'Flicks y reacción', steps: ['gridshot', 'flickreturn', 'strafepeek'] },
+        duels:  { key: 'duels',  label: 'Duelos', steps: ['counterstrafe', 'headshotline', 'strafepeek', 'microflex'] }
+    },
+
+    // Scenario config with the difficulty applied (size / speed). Does not mutate SCENARIOS.
+    effectiveScenario: function (key, diffKey) {
+        const base = Trainer.Config.SCENARIOS[key];
+        const d = Trainer.Config.DIFFICULTIES[diffKey] || Trainer.Config.DIFFICULTIES.normal;
+        const s = Object.assign({}, base);
+        s.size = base.size * d.size;
+        if (base.spacing) s.spacing = base.spacing * d.size;
+        if (base.homeSize) s.homeSize = base.homeSize * d.size;
+        if (base.peekSpeed) s.peekSpeed = base.peekSpeed * d.speed;
+        s.speedMul = d.speed;
+        return s;
+    }
 };
