@@ -173,3 +173,13 @@ kbd {
     transition-duration: 80ms;
     transition-timing-function: ease-out;
 }
+
+/* ---- Main menu backdrop: opaque tint + soft glow, no backdrop-filter ----
+   The canvas behind the menu animates every frame, so a blur there would be
+   recomputed per frame. A mostly opaque gradient looks similar and costs nothing. */
+#main-menu {
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(255, 70, 85, 0.10), transparent 55%),
+        radial-gradient(ellipse at 90% 100%, rgba(0, 240, 255, 0.07), transparent 50%),
+        rgba(15, 25, 35, 0.93);
+}
