@@ -26,6 +26,8 @@ Requisitos: un navegador actual con WebGL y soporte de Pointer Lock.
 | Microflex | Precisión con un objetivo pequeño |
 | Smooth Tracking | Seguimiento continuo de un objetivo en movimiento |
 | Counter-Strafe Bot | Disparar contra un bot que cambia de dirección |
+| Headshot Line | Mantener la mira a la altura de la cabeza. Cabeza 150 pts, cuerpo 50 pts |
+| Strafe-Peek | Reaccionar a un enemigo que aparece, se mueve unos 1 s y se esconde |
 
 Duraciones: 15 s, 30 s, 60 s, 120 s o práctica infinita (se termina desde la pausa o con la tecla `F`).
 

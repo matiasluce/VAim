@@ -29,6 +29,7 @@ Trainer.State = (function () {
         score: 0,
         hits: 0,
         misses: 0,
+        headshots: 0,
         totalShots: 0,
         timeRemaining: 0,
         elapsedTime: 0,          // real seconds played (true even for infinite mode)

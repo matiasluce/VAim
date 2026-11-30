@@ -157,35 +157,38 @@ Trainer.Input = (function () {
         Trainer.Scene.camera.updateMatrixWorld();
         s.raycaster.setFromCamera(s.center, Trainer.Scene.camera);
 
-        // Ray vs sphere (cheap math, no allocations)
+        // Ray vs target geometry (sphere, or head sphere + body box for agents)
         let best = null;
+        let bestHit = null;
         let bestDist = Infinity;
         for (let i = 0; i < s.targets.length; i++) {
             const t = s.targets[i];
-            const d = Trainer.Targets.raySphereHit(s.raycaster.ray, t.mesh.position, t.scenario.size);
-            if (d !== null && d < bestDist) {
-                bestDist = d;
+            if (!t.mesh.visible) continue;   // peek targets are hidden between exposures
+            const hit = Trainer.Targets.raycast(s.raycaster.ray, t);
+            if (hit && hit.dist < bestDist) {
+                bestDist = hit.dist;
                 best = t;
+                bestHit = hit;
             }
         }
 
-        if (best) hitTarget(best, bestDist);
+        if (best) hitTarget(best, bestHit.zone);
         else s.misses++;
 
         Trainer.Game.updateHUD();
     }
 
-    function hitTarget(t) {
+    function hitTarget(t, zone) {
         const s = State();
         Trainer.Audio.hit();
         s.hits++;
-        s.score += 100;
+        if (zone === 'head') s.headshots++;
+        s.score += Trainer.Config.HIT_POINTS[zone] || 100;
 
         s.reactionTimesMs.push(performance.now() - t.spawnTime);
 
         // Hit flash on the target's material
-        t.flashTimer = 0.09;
-        t.mesh.material.emissiveIntensity = 1.8;
+        Trainer.Targets.flash(t);
 
         Trainer.UI.showHitmarker();
 

@@ -26,7 +26,63 @@ Trainer.Targets = (function () {
         return SIZE_GEO_CACHE[size];
     }
 
+    // Agent proportions (all relative to the head radius = scn.size)
+    function agentBody(h) {
+        const bodyH = 7 * h;
+        return { hw: 2 * h, hh: bodyH / 2, hd: 0.8 * h, cy: -(0.8 * h + bodyH / 2) };
+    }
+
+    function agentGeometries(h) {
+        const key = 'agent' + h;
+        if (!SIZE_GEO_CACHE[key]) {
+            const b = agentBody(h);
+            SIZE_GEO_CACHE[key] = {
+                head: new THREE.SphereGeometry(h, 24, 24),
+                body: new THREE.BoxGeometry(b.hw * 2, b.hh * 2, b.hd * 2)
+            };
+        }
+        return SIZE_GEO_CACHE[key];
+    }
+
+    function baseTarget(mesh, cfg, materials) {
+        return {
+            mesh: mesh,
+            materials: materials,
+            scenario: cfg,
+            baseEmissive: 0.35,
+            flashTimer: 0,
+            spawnTime: 0,
+            vx: 0,
+            vy: 0,
+            dir: 1,
+            steerTimer: 0,
+            moveTimer: 0,
+            peekState: 'hidden',
+            peekTimer: 0
+        };
+    }
+
+    function makeAgent(cfg) {
+        const geo = agentGeometries(cfg.size);
+        const bodyMat = new THREE.MeshStandardMaterial({
+            color: cfg.color, emissive: cfg.color, emissiveIntensity: 0.35, roughness: 0.4
+        });
+        const headMat = new THREE.MeshStandardMaterial({
+            color: cfg.headColor, emissive: cfg.headColor, emissiveIntensity: 0.35, roughness: 0.3
+        });
+        const group = new THREE.Group();
+        const head = new THREE.Mesh(geo.head, headMat);
+        const body = new THREE.Mesh(geo.body, bodyMat);
+        body.position.y = agentBody(cfg.size).cy;
+        group.add(head);
+        group.add(body);
+        group.visible = false;
+        Trainer.Scene.addToScene(group);
+        return baseTarget(group, cfg, [headMat, bodyMat]);
+    }
+
     function makeTarget(cfg) {
+        if (cfg.shape === 'agent') return makeAgent(cfg);
         const material = new THREE.MeshStandardMaterial({
             color: cfg.color,
             emissive: cfg.color,
@@ -37,18 +93,7 @@ Trainer.Targets = (function () {
         mesh.visible = false;
         Trainer.Scene.addToScene(mesh);
 
-        return {
-            mesh: mesh,
-            scenario: cfg,
-            baseEmissive: 0.35,
-            flashTimer: 0,
-            spawnTime: 0,
-            vx: 0,
-            vy: 0,
-            dir: 1,
-            steerTimer: 0,
-            moveTimer: 0
-        };
+        return baseTarget(mesh, cfg, [material]);
     }
 
     // Position a target at a fresh spawn/respawn location.
@@ -74,6 +119,12 @@ Trainer.Targets = (function () {
             t.mesh.position.set(0, rnd(bounds.yMin, bounds.yMax), tz);
             t.dir = Math.random() < 0.5 ? -1 : 1;
             t.moveTimer = rnd(0.3, 1.1);
+        } else if (scn.type === 'peek') {
+            // Starts hidden; update() shows it for a short exposure window.
+            t.peekState = 'hidden';
+            t.peekTimer = rnd(0.5, 1.3);
+            t.mesh.visible = false;
+            return;
         }
 
         t.spawnTime = performance.now();
@@ -81,14 +132,14 @@ Trainer.Targets = (function () {
     }
 
     // Min center-to-center distance between two balls: no intersection + margin
-    function clearRadius(size) {
-        return size * 2 + size * 0.15;
+    function clearRadius(scn) {
+        return scn.spacing || (scn.size * 2 + scn.size * 0.15);
     }
 
     // Balls share the back-wall plane (same TARGET_Z), so collision is 2D.
     function overlapFreePosition(t, tz) {
         const bounds = t.scenario.bounds;
-        const r = clearRadius(t.scenario.size);
+        const r = clearRadius(t.scenario);
 
         // Already-placed, visible balls only. During prepare() self is in the
         // list but invisible until place() finishes -> excluded by mesh identity.
@@ -140,6 +191,49 @@ Trainer.Targets = (function () {
         return t >= 0 ? t : null;
     }
 
+    // Ray vs target: sphere for ball targets, head sphere + body box for agents.
+    // Returns { dist, zone: 'sphere' | 'head' | 'body' } or null.
+    function raycast(ray, t) {
+        const c = t.mesh.position;
+        const h = t.scenario.size;
+        const dHead = raySphereHit(ray, c, h);
+        if (t.scenario.shape !== 'agent') {
+            return dHead !== null ? { dist: dHead, zone: 'sphere' } : null;
+        }
+        if (dHead !== null) return { dist: dHead, zone: 'head' };
+        const b = agentBody(h);
+        const dBody = rayBoxHit(ray, c.x, c.y + b.cy, c.z, b.hw, b.hh, b.hd);
+        return dBody !== null ? { dist: dBody, zone: 'body' } : null;
+    }
+
+    // Analytic ray vs axis-aligned box (slab method). Null on miss.
+    function rayBoxHit(ray, cx, cy, cz, hx, hy, hz) {
+        let tmin = -Infinity;
+        let tmax = Infinity;
+        const o = ray.origin;
+        const d = ray.direction;
+        const axes = [[o.x - cx, d.x, hx], [o.y - cy, d.y, hy], [o.z - cz, d.z, hz]];
+        for (let i = 0; i < 3; i++) {
+            const oa = axes[i][0], da = axes[i][1], ha = axes[i][2];
+            if (Math.abs(da) < 1e-9) {
+                if (Math.abs(oa) > ha) return null;
+            } else {
+                let t1 = (-ha - oa) / da;
+                let t2 = (ha - oa) / da;
+                if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+                if (t1 > tmin) tmin = t1;
+                if (t2 < tmax) tmax = t2;
+                if (tmin > tmax) return null;
+            }
+        }
+        return tmin >= 0 ? tmin : null;
+    }
+
+    function flash(t) {
+        t.flashTimer = 0.09;
+        for (let i = 0; i < t.materials.length; i++) t.materials[i].emissiveIntensity = 1.8;
+    }
+
     function prepare(scenarioKey) {
         clear();
         const scn = Trainer.Config.SCENARIOS[scenarioKey];
@@ -164,7 +258,7 @@ Trainer.Targets = (function () {
         const State = Trainer.State;
         for (let i = 0; i < State.targets.length; i++) {
             Trainer.Scene.removeFromScene(State.targets[i].mesh);
-            State.targets[i].mesh.material.dispose();
+            for (let m = 0; m < State.targets[i].materials.length; m++) State.targets[i].materials[m].dispose();
         }
         State.targets.length = 0;
     }
@@ -180,12 +274,13 @@ Trainer.Targets = (function () {
                 t.flashTimer -= dt;
                 if (t.flashTimer <= 0) {
                     t.flashTimer = 0;
-                    t.mesh.material.emissiveIntensity = t.baseEmissive;
+                    for (let m = 0; m < t.materials.length; m++) t.materials[m].emissiveIntensity = t.baseEmissive;
                 }
             }
 
             if (type === 'tracking' || type === 'idle') updateDrift(t, dt);
             else if (type === 'strafe') updateStrafe(t, dt);
+            else if (type === 'peek') updatePeek(t, dt);
         }
     }
 
@@ -228,7 +323,33 @@ Trainer.Targets = (function () {
         if (x <= t.scenario.bounds.xMin) { t.mesh.position.x = t.scenario.bounds.xMin; t.dir = 1; }
     }
 
+    // Peek: stays hidden, then swings sideways in view for a short window.
+    function updatePeek(t, dt) {
+        const b = t.scenario.bounds;
+        t.peekTimer -= dt;
+        if (t.peekState === 'hidden') {
+            if (t.peekTimer > 0) return;
+            t.peekState = 'visible';
+            t.peekTimer = rnd(0.7, 1.1);
+            t.dir = Math.random() < 0.5 ? -1 : 1;
+            t.mesh.position.set(rnd(b.xMin * 0.7, b.xMax * 0.7), rnd(b.yMin, b.yMax), Trainer.Config.TARGET_Z);
+            t.spawnTime = performance.now();
+            t.mesh.visible = true;
+            return;
+        }
+        t.mesh.position.x += t.dir * t.scenario.peekSpeed * dt;
+        if (t.mesh.position.x > b.xMax) { t.mesh.position.x = b.xMax; t.dir = -1; }
+        if (t.mesh.position.x < b.xMin) { t.mesh.position.x = b.xMin; t.dir = 1; }
+        if (t.peekTimer <= 0) {
+            t.peekState = 'hidden';
+            t.peekTimer = rnd(0.4, 1.0);
+            t.mesh.visible = false;
+        }
+    }
+
     return {
+        raycast: raycast,
+        flash: flash,
         prepare: prepare,
         prepareIdle: prepareIdle,
         place: place,

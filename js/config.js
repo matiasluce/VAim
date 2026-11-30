@@ -78,6 +78,34 @@ Trainer.Config = {
             size: 1.6,
             color: 0xa855f7,
             bounds: { xMin: -16, xMax: 16, yMin: -2, yMax: 10 }
+        },
+        headshotline: {
+            key: 'headshotline',
+            label: 'HEADSHOT LINE',
+            icon: 'fa-user',
+            type: 'static',
+            shape: 'agent',          // head sphere + body box
+            targetCount: 3,
+            size: 0.6,               // head radius
+            spacing: 3.4,            // min center distance (body width + margin)
+            color: 0xf59e0b,
+            headColor: 0xffd27a,
+            bounds: { xMin: -16, xMax: 16, yMin: 2.5, yMax: 2.5 }   // heads on one line
+        },
+        strafepeek: {
+            key: 'strafepeek',
+            label: 'STRAFE-PEEK',
+            icon: 'fa-eye',
+            type: 'peek',
+            shape: 'agent',
+            targetCount: 1,
+            size: 0.6,
+            peekSpeed: 6,            // units / s while exposed
+            color: 0x38bdf8,
+            headColor: 0xbae6fd,
+            bounds: { xMin: -16, xMax: 16, yMin: 1.5, yMax: 5 }
         }
-    }
+    },
+    // Points per hit zone ('sphere' = ball targets)
+    HIT_POINTS: { sphere: 100, head: 150, body: 50 }
 };

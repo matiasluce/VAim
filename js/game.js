@@ -17,6 +17,7 @@ Trainer.Game = (function () {
         State.score = 0;
         State.hits = 0;
         State.misses = 0;
+        State.headshots = 0;
         State.totalShots = 0;
         State.timeRemaining = State.sessionDuration; // 0 => infinite
         State.elapsedTime = 0;
@@ -130,6 +131,16 @@ Trainer.Game = (function () {
         const avgReaction = State.reactionTimesMs.length
             ? Math.round(State.reactionTimesMs.reduce(function (a, b) { return a + b; }, 0) / State.reactionTimesMs.length)
             : 0;
+        const details = [
+            ['Impactos / Disparos', State.hits + ' / ' + State.totalShots],
+            ['Fallos', State.misses]
+        ];
+        if (Trainer.Config.SCENARIOS[scnKey].shape === 'agent') {
+            const hsPct = State.hits ? Math.round(State.headshots / State.hits * 100) : 0;
+            details.push(['Headshots', State.headshots + ' (' + hsPct + '%)']);
+        }
+        details.push(['T. Reacción Promedio', avgReaction + ' ms']);
+        details.push(['Duración', formatDuration(State.elapsedTime)]);
         return {
             accNum: acc,
             kpsNum: kps,
@@ -139,12 +150,7 @@ Trainer.Game = (function () {
             primary: acc + '%',
             thirdLabel: 'KPS',
             third: kps.toFixed(1),
-            details: [
-                ['Impactos / Disparos', State.hits + ' / ' + State.totalShots],
-                ['Fallos', State.misses],
-                ['T. Reacción Promedio', avgReaction + ' ms'],
-                ['Duración', formatDuration(State.elapsedTime)]
-            ],
+            details: details,
             grade: gradeFor(State.score)
         };
     }
