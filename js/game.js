@@ -80,6 +80,19 @@ Trainer.Game = (function () {
             acc: metrics.primary,
             date: Date.now()
         });
+        if (State.totalShots > 0) {
+            Trainer.Storage.addSession({
+                t: Date.now(),
+                scn: scnKey,
+                dur: Math.round(State.elapsedTime),
+                score: State.score,
+                acc: metrics.accNum,
+                kps: metrics.kpsNum,
+                rt: metrics.rtNum,
+                sens: State.settings.valorantSens,
+                dpi: State.settings.dpi
+            });
+        }
         metrics.isNewRecord = rec.isNew;
         metrics.recordScore = rec.prev ? rec.prev.score : State.score;
 
@@ -95,6 +108,9 @@ Trainer.Game = (function () {
             const avg = State.onTargetFrames ? State.smoothnessSum / State.onTargetFrames : 1;
             const quality = Math.max(0, Math.min(100, Math.round(100 - avg * 130)));
             return {
+                accNum: pct,
+                kpsNum: State.hits / Math.max(State.elapsedTime, 0.001),
+                rtNum: 0,
                 score: State.score,
                 primaryLabel: 'TIME ON TARGET',
                 primary: pct + '%',
@@ -115,6 +131,9 @@ Trainer.Game = (function () {
             ? Math.round(State.reactionTimesMs.reduce(function (a, b) { return a + b; }, 0) / State.reactionTimesMs.length)
             : 0;
         return {
+            accNum: acc,
+            kpsNum: kps,
+            rtNum: avgReaction,
             score: State.score,
             primaryLabel: 'PRECISIÓN',
             primary: acc + '%',
