@@ -33,6 +33,7 @@ Duraciones: 15 s, 30 s, 60 s, 120 s o práctica infinita (se termina desde la pa
 
 - Yaw de 0.07° por count a sensibilidad 1.0, con tu sensibilidad de VALORANT y tu DPI.
 - FOV horizontal fijo de 103°. El FOV vertical se calcula según la relación de aspecto.
+- Conversor de sensibilidad desde CS2, Apex y Overwatch 2, con cm/360° y eDPI.
 - Mira personalizable (color, largo, grosor, separación, punto central, contorno).
 - Tu sensibilidad, la mira y los récords se guardan en `localStorage` del navegador.
 

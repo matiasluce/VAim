@@ -269,6 +269,23 @@
                             <input type="number" id="input-dpi-custom" min="100" max="20000" value="800"
                                 class="w-full bg-valDark border border-slate-700 rounded p-3 font-bold text-white focus:outline-none focus:border-valRed">
                         </div>
+
+                        <div class="border-t border-slate-800 pt-5">
+                            <label class="block text-sm font-bold uppercase tracking-wider text-slate-300 mb-2">Convertir desde otro juego</label>
+                            <div class="flex gap-3">
+                                <select id="conv-game" class="bg-valDark border border-slate-700 rounded p-3 font-bold text-white focus:outline-none focus:border-valRed">
+                                    <option value="0.022">CS2 / CS:GO</option>
+                                    <option value="0.022">Apex Legends</option>
+                                    <option value="0.0066">Overwatch 2</option>
+                                </select>
+                                <input type="number" id="conv-sens" step="0.01" min="0.01" value="1"
+                                    class="w-full bg-valDark border border-slate-700 rounded p-3 font-bold text-white focus:outline-none focus:border-valRed">
+                            </div>
+                            <div class="flex items-center justify-between mt-3">
+                                <span class="text-sm text-slate-400">Equivale a <strong id="conv-result" class="text-valCyan text-lg font-valHeader">0.314</strong> en Valorant</span>
+                                <button id="conv-apply" type="button" class="text-xs font-bold uppercase tracking-wider border border-valRed text-valRed hover:bg-valRed hover:text-white rounded px-3 py-2 transition-colors">Aplicar</button>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="val-panel p-6 rounded-lg flex flex-col justify-between border-l-4 border-valCyan">

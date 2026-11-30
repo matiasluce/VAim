@@ -51,6 +51,17 @@ Trainer.UI = (function () {
             onDpiChange();
         });
 
+        // Sensitivity converter (other game -> Valorant)
+        $('conv-game').addEventListener('change', updateConverter);
+        $('conv-sens').addEventListener('input', updateConverter);
+        $('conv-apply').addEventListener('click', function () {
+            const v = convertedSens();
+            if (v === null) return;
+            $('input-val-sens').value = v;
+            onSensInput();
+        });
+        updateConverter();
+
         // Crosshair
         $('ch-preset').addEventListener('change', function (e) { applyPreset(e.target.value); });
         ['ch-color-picker', 'ch-length', 'ch-thickness', 'ch-gap', 'ch-opacity', 'ch-outline', 'ch-dot-toggle']
@@ -140,6 +151,20 @@ Trainer.UI = (function () {
         $('input-dpi-custom').value = v;
         updateSensitivityCalculations();
         Trainer.Storage.saveSettings();
+    }
+
+    // Same physical rotation: otherSens * otherYaw = valSens * valorantYaw
+    function convertedSens() {
+        const yaw = parseFloat($('conv-game').value);
+        const sens = parseFloat($('conv-sens').value);
+        if (!(yaw > 0) || !(sens > 0)) return null;
+        const v = sens * yaw / Trainer.Config.VALORANT_YAW_DEG;
+        return Math.round(Math.max(0.01, Math.min(5, v)) * 1000) / 1000;
+    }
+
+    function updateConverter() {
+        const v = convertedSens();
+        $('conv-result').innerText = v === null ? '-' : v.toFixed(3);
     }
 
     function updateSensitivityCalculations() {
