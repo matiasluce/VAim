@@ -41,7 +41,7 @@ body {
 
 /* ---- Scenario card active glow ---- */
 .scenario-card {
-    transition: transform .18s ease, border-color .18s ease;
+    transition: transform .08s ease-out, border-color .08s ease-out;
 }
 
 .scenario-card:hover {
@@ -97,7 +97,7 @@ body {
 }
 
 .hm-show {
-    animation: hm-fade 0.16s ease-out;
+    animation: hm-fade 0.12s ease-out;
 }
 
 @keyframes hm-fade {
@@ -108,11 +108,11 @@ body {
 
 /* ---- Modal entrance ---- */
 .animate-fade-in {
-    animation: fade-in 0.28s ease-out;
+    animation: fade-in 0.12s ease-out;
 }
 
 @keyframes fade-in {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -159,4 +159,13 @@ kbd {
     #tab-scenarios h2 { font-size: 1.6rem; line-height: 1.1; }
     #tab-scenarios { gap: 0.6rem; }
     .session-bar { margin-top: 0; padding-top: 0.6rem; }
+}
+
+/* ---- Snappy UI: shorten Tailwind's default 150 ms transitions ---- */
+.transition,
+.transition-all,
+.transition-colors,
+.transition-transform {
+    transition-duration: 80ms;
+    transition-timing-function: ease-out;
 }
