@@ -130,3 +130,33 @@ body {
 kbd {
     font-family: inherit;
 }
+
+/* ---- Scenario cards: fill the available height, scale up on tall screens ---- */
+.scn-grid .scenario-card {
+    display: flex;
+    flex-direction: column;
+}
+.scn-grid .scenario-card > p {
+    flex: 1;
+}
+@media (min-height: 880px) {
+    .scn-grid .scenario-card { padding: 1.5rem; }
+    .scn-grid .scenario-card h3 { font-size: 1.6rem; line-height: 1.1; }
+    .scn-grid .scenario-card .scn-icon { width: 3.5rem; height: 3.5rem; font-size: 1.6rem; }
+    .scn-grid .scenario-card .text-xs { font-size: 0.9rem; line-height: 1.5; }
+    .scn-grid .scenario-card > p { margin-top: 1rem; }
+}
+@media (min-height: 1000px) {
+    .scn-grid .scenario-card { padding: 1.75rem; }
+    .scn-grid .scenario-card .text-xs { font-size: 1rem; }
+}
+
+@media (max-height: 760px) {
+    .scn-grid { gap: 0.75rem; }
+    .scn-grid .scenario-card { padding: 0.75rem 1rem; }
+    .scn-grid .scenario-card > p { margin-top: 0.5rem; line-height: 1.35; }
+    .scn-grid .scenario-card > div:not(:first-child):not(:first-of-type) { margin-top: 0.5rem; padding-top: 0.5rem; }
+    #tab-scenarios h2 { font-size: 1.6rem; line-height: 1.1; }
+    #tab-scenarios { gap: 0.6rem; }
+    .session-bar { margin-top: 0; padding-top: 0.6rem; }
+}

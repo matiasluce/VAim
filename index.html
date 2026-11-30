@@ -10,10 +10,10 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon.png">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="css/fonts.css?v=3">
+    <link rel="stylesheet" href="css/fonts.css?v=5">
     <link rel="stylesheet" href="vendor/fontawesome/all.min.css">
-    <link rel="stylesheet" href="css/tailwind.css?v=3">
-    <link rel="stylesheet" href="css/styles.css?v=3">
+    <link rel="stylesheet" href="css/tailwind.css?v=5">
+    <link rel="stylesheet" href="css/styles.css?v=5">
     <script src="vendor/three.min.js"></script>
 </head>
 
@@ -137,27 +137,29 @@
             </nav>
         </header>
 
-        <div class="flex-1 p-6 lg:p-10 max-w-7xl w-full mx-auto flex flex-col justify-between">
+        <div class="flex-1 p-4 lg:px-10 lg:py-6 max-w-7xl w-full mx-auto flex flex-col justify-between gap-4">
 
             <!-- TAB 1: SCENARIOS -->
-            <div id="tab-scenarios" class="tab-content space-y-6">
+            <div id="tab-scenarios" class="tab-content flex-1 flex flex-col gap-4 min-h-0">
                 <div>
                     <h2 class="text-3xl font-valHeader font-bold uppercase tracking-widest text-white">Selecciona Tu Rutina Táctica</h2>
                     <p class="text-sm text-slate-400">Práctica diseñada para dominar el tiempo de reacción, micro-correcciones y tracking en Valorant.</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="scn-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-4 flex-1">
                     <!-- Gridshot -->
-                    <div id="card-gridshot" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-valRed val-scn-active relative group overflow-hidden">
+                    <div id="card-gridshot" class="scenario-card cursor-pointer val-panel p-4 rounded-lg border-2 border-valRed val-scn-active relative group overflow-hidden">
                         <div class="absolute top-0 right-0 bg-valRed text-xs font-bold px-2 py-1 uppercase tracking-wider text-white val-clip">Popular</div>
-                        <div class="w-12 h-12 bg-valRed/10 text-valRed rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-border-all"></i>
+                        <div class="flex items-center gap-3">
+                            <div class="scn-icon w-10 h-10 shrink-0 bg-valRed/10 text-valRed rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-border-all"></i>
+                            </div>
+                            <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">GRIDSHOT</h3>
                         </div>
-                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">GRIDSHOT</h3>
-                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p class="text-xs text-slate-400 mt-3 leading-relaxed">
                             3 objetivos fijos constantes en pantalla. Al destruir uno, reaparece otro inmediatamente. Excelente para Flicking y velocidad visual.
                         </p>
-                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                        <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
                             <span><i class="fa-regular fa-clock mr-1 text-valRed"></i> 15s – ∞</span>
                             <span class="text-valGreen font-semibold">Flick & Speed</span>
                         </div>
@@ -168,15 +170,17 @@
                     </div>
 
                     <!-- Microflex -->
-                    <div id="card-microflex" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-slate-800 group">
-                        <div class="w-12 h-12 bg-valCyan/10 text-valCyan rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-compress"></i>
+                    <div id="card-microflex" class="scenario-card cursor-pointer val-panel p-4 rounded-lg border-2 border-slate-800 group">
+                        <div class="flex items-center gap-3">
+                            <div class="scn-icon w-10 h-10 shrink-0 bg-valCyan/10 text-valCyan rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-compress"></i>
+                            </div>
+                            <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">MICROFLEX</h3>
                         </div>
-                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">MICROFLEX</h3>
-                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p class="text-xs text-slate-400 mt-3 leading-relaxed">
                             Objetivos diminutos que aparecen muy cerca del centro de la pantalla. Simula las micro-correcciones de cabeza en tiroteos de Valorant.
                         </p>
-                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                        <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
                             <span><i class="fa-regular fa-clock mr-1 text-valCyan"></i> Precisión</span>
                             <span class="text-valCyan font-semibold">Headshot Precision</span>
                         </div>
@@ -187,15 +191,17 @@
                     </div>
 
                     <!-- Tracking -->
-                    <div id="card-tracking" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-slate-800 group">
-                        <div class="w-12 h-12 bg-valGreen/10 text-valGreen rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-arrows-spin"></i>
+                    <div id="card-tracking" class="scenario-card cursor-pointer val-panel p-4 rounded-lg border-2 border-slate-800 group">
+                        <div class="flex items-center gap-3">
+                            <div class="scn-icon w-10 h-10 shrink-0 bg-valGreen/10 text-valGreen rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-arrows-spin"></i>
+                            </div>
+                            <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">SMOOTH TRACKING</h3>
                         </div>
-                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">SMOOTH TRACKING</h3>
-                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p class="text-xs text-slate-400 mt-3 leading-relaxed">
                             Mantén la mira centrada de forma continua sobre un objetivo en movimiento errático. Puntúa por tiempo en objetivo y smoothness.
                         </p>
-                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                        <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
                             <span><i class="fa-solid fa-bolt mr-1 text-valGreen"></i> Smoothness</span>
                             <span class="text-valGreen font-semibold">Mouse Control</span>
                         </div>
@@ -206,15 +212,17 @@
                     </div>
 
                     <!-- Counter-Strafe -->
-                    <div id="card-counterstrafe" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-slate-800 group">
-                        <div class="w-12 h-12 bg-purple-500/10 text-purple-400 rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-person-running"></i>
+                    <div id="card-counterstrafe" class="scenario-card cursor-pointer val-panel p-4 rounded-lg border-2 border-slate-800 group">
+                        <div class="flex items-center gap-3">
+                            <div class="scn-icon w-10 h-10 shrink-0 bg-purple-500/10 text-purple-400 rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-person-running"></i>
+                            </div>
+                            <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">COUNTER-STRAFE BOT</h3>
                         </div>
-                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">COUNTER-STRAFE BOT</h3>
-                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p class="text-xs text-slate-400 mt-3 leading-relaxed">
                             Simula bots moviéndose en laterales de izquierda a derecha (A / D). Entrena el timing de disparo en movimiento de enemigos.
                         </p>
-                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                        <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
                             <span><i class="fa-solid fa-crosshairs mr-1 text-purple-400"></i> Movimiento</span>
                             <span class="text-purple-400 font-semibold">Valorant Duels</span>
                         </div>
@@ -224,15 +232,17 @@
                         </div>
                     </div>
                     <!-- Headshot Line -->
-                    <div id="card-headshotline" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-slate-800 group">
-                        <div class="w-12 h-12 bg-amber-500/10 text-amber-400 rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-user"></i>
+                    <div id="card-headshotline" class="scenario-card cursor-pointer val-panel p-4 rounded-lg border-2 border-slate-800 group">
+                        <div class="flex items-center gap-3">
+                            <div class="scn-icon w-10 h-10 shrink-0 bg-amber-500/10 text-amber-400 rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">HEADSHOT LINE</h3>
                         </div>
-                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">HEADSHOT LINE</h3>
-                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p class="text-xs text-slate-400 mt-3 leading-relaxed">
                             3 enemigos con la cabeza alineada a una misma altura. Cabeza: 150 pts, cuerpo: 50 pts. Entrena a mantener la mira a la altura de la cabeza.
                         </p>
-                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                        <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
                             <span><i class="fa-solid fa-crosshairs mr-1 text-amber-400"></i> Crosshair placement</span>
                             <span class="text-amber-400 font-semibold">Headshots</span>
                         </div>
@@ -242,15 +252,17 @@
                         </div>
                     </div>
                     <!-- Strafe-Peek -->
-                    <div id="card-strafepeek" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-slate-800 group">
-                        <div class="w-12 h-12 bg-sky-500/10 text-sky-400 rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-eye"></i>
+                    <div id="card-strafepeek" class="scenario-card cursor-pointer val-panel p-4 rounded-lg border-2 border-slate-800 group">
+                        <div class="flex items-center gap-3">
+                            <div class="scn-icon w-10 h-10 shrink-0 bg-sky-500/10 text-sky-400 rounded-lg flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-eye"></i>
+                            </div>
+                            <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">STRAFE-PEEK</h3>
                         </div>
-                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">STRAFE-PEEK</h3>
-                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        <p class="text-xs text-slate-400 mt-3 leading-relaxed">
                             Un enemigo aparece de golpe, se mueve lateralmente menos de un segundo y se esconde. Entrena la reacción y el disparo contra peeks rápidos.
                         </p>
-                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                        <div class="mt-3 pt-3 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
                             <span><i class="fa-solid fa-bolt mr-1 text-sky-400"></i> Reacción</span>
                             <span class="text-sky-400 font-semibold">Peek Duels</span>
                         </div>
@@ -258,17 +270,6 @@
                             <span class="text-slate-500">TOP:</span>
                             <span id="best-strafepeek" class="text-valCyan font-bold">—</span>
                         </div>
-                    </div>
-                </div>
-
-                <div class="val-panel p-4 rounded-lg flex items-center justify-between max-w-xl">
-                    <span class="text-sm font-semibold uppercase tracking-wider text-slate-300 mr-4">Duración de Sesión:</span>
-                    <div class="flex gap-2 flex-wrap">
-                        <button id="dur-15" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">15s</button>
-                        <button id="dur-30" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valRed text-white">30s</button>
-                        <button id="dur-60" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">60s</button>
-                        <button id="dur-120" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">120s</button>
-                        <button id="dur-inf" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">∞</button>
                     </div>
                 </div>
             </div>
@@ -534,9 +535,19 @@
                 </div>
             </div>
 
-            <!-- START TRAINING -->
-            <div class="pt-6 border-t border-slate-800 flex justify-end">
-                <button id="btn-start" class="val-clip-btn bg-valRed hover:bg-red-600 text-white font-valHeader font-bold text-2xl tracking-widest px-12 py-4 shadow-[0_0_20px_rgba(255,70,85,0.4)] transition-all transform hover:scale-105 active:scale-95 flex items-center gap-3">
+            <!-- SESSION BAR: duration + start (always visible, shared by every tab) -->
+            <div class="session-bar mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-slate-300">Duración de sesión:</span>
+                    <div class="flex gap-2 flex-wrap">
+                        <button id="dur-15" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">15s</button>
+                        <button id="dur-30" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valRed text-white">30s</button>
+                        <button id="dur-60" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">60s</button>
+                        <button id="dur-120" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">120s</button>
+                        <button id="dur-inf" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">∞</button>
+                    </div>
+                </div>
+                <button id="btn-start" class="val-clip-btn bg-valRed hover:bg-red-600 text-white font-valHeader font-bold text-2xl tracking-widest px-10 py-3 shadow-[0_0_20px_rgba(255,70,85,0.4)] transition-all transform hover:scale-105 active:scale-95 flex items-center gap-3">
                     <i class="fa-solid fa-play text-xl"></i> INICIAR ENTRENAMIENTO
                 </button>
             </div>
@@ -588,16 +599,16 @@
     <div id="canvas-container" class="w-full h-full absolute inset-0 z-0"></div>
 
     <!-- ============ APP SCRIPTS (load order matters) ============ -->
-    <script src="js/config.js?v=3"></script>
-    <script src="js/state.js?v=3"></script>
-    <script src="js/storage.js?v=3"></script>
-    <script src="js/audio.js?v=3"></script>
-    <script src="js/scene.js?v=3"></script>
-    <script src="js/targets.js?v=3"></script>
-    <script src="js/input.js?v=3"></script>
-    <script src="js/game.js?v=3"></script>
-    <script src="js/history.js?v=3"></script>
-    <script src="js/ui.js?v=3"></script>
-    <script src="js/main.js?v=3"></script>
+    <script src="js/config.js?v=5"></script>
+    <script src="js/state.js?v=5"></script>
+    <script src="js/storage.js?v=5"></script>
+    <script src="js/audio.js?v=5"></script>
+    <script src="js/scene.js?v=5"></script>
+    <script src="js/targets.js?v=5"></script>
+    <script src="js/input.js?v=5"></script>
+    <script src="js/game.js?v=5"></script>
+    <script src="js/history.js?v=5"></script>
+    <script src="js/ui.js?v=5"></script>
+    <script src="js/main.js?v=5"></script>
 </body>
 </html>
