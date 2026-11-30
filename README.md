@@ -4,7 +4,11 @@ Entrenador de puntería 3D para VALORANT que corre en el navegador. Estilo Aim L
 
 No necesita instalación, cuenta ni conexión a internet. Todas las dependencias (Three.js, Font Awesome, fuentes) están incluidas en el repositorio.
 
-## Cómo usarlo
+## Jugar online
+
+No hace falta descargar nada: puedes jugar directamente desde el navegador en https://matiasluce.github.io/VAim/
+
+## Cómo usarlo en local
 
 1. Descarga o clona el repositorio.
 2. Abre `index.html` con Chrome, Edge o Firefox (doble clic).
