@@ -53,10 +53,23 @@ Trainer.Input = (function () {
     function requestLock() {
         const canvas = Trainer.Scene.renderer.domElement;
         if (!canvas || document.pointerLockElement === canvas) return;
+        // Chromium returns a Promise: a rejection (e.g. NotSupportedError when raw
+        // input is unavailable) must be caught asynchronously, then retried plain.
+        const plain = function () {
+            try {
+                const p = canvas.requestPointerLock();
+                if (p && typeof p.catch === 'function') p.catch(function () { /* onLockError retries */ });
+            } catch (e) { /* ignored */ }
+        };
         try {
-            canvas.requestPointerLock({ unadjustedMovement: true });
+            const p = canvas.requestPointerLock({ unadjustedMovement: true });
+            if (p && typeof p.catch === 'function') {
+                p.catch(function (err) {
+                    if (err && err.name === 'NotSupportedError') plain();
+                });
+            }
         } catch (e) {
-            try { canvas.requestPointerLock(); } catch (e2) { /* ignored */ }
+            plain();
         }
     }
 
