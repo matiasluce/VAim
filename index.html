@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VALORANT Aim Trainer Pro - 3D FPS Edition</title>
+
+    <meta name="description" content="Entrenador de puntería 3D para VALORANT que corre en el navegador.">
+    <meta name="theme-color" content="#0f1923">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon.png">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="vendor/fontawesome/all.min.css">
+    <link rel="stylesheet" href="css/tailwind.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="vendor/three.min.js"></script>
+</head>
+
+<body class="h-full w-full bg-valDark text-white relative flex flex-col font-valBody">
+
+    <!-- ============ CROSSHAIR + HITMARKER OVERLAY (CENTER SCREEN) ============ -->
+    <div id="crosshair-container" class="pointer-events-none fixed inset-0 z-20 hidden items-center justify-center flex">
+        <div id="hitmarker"></div>
+        <div id="crosshair" class="relative">
+            <div id="ch-dot" class="absolute rounded-full"></div>
+            <div id="ch-top" class="absolute"></div>
+            <div id="ch-bottom" class="absolute"></div>
+            <div id="ch-left" class="absolute"></div>
+            <div id="ch-right" class="absolute"></div>
+        </div>
+    </div>
+
+    <!-- ============ IN-GAME HUD ============ -->
+    <div id="game-hud" class="pointer-events-none fixed inset-0 z-10 hidden flex-col justify-between p-6 flex">
+        <div class="flex items-center justify-between">
+            <div class="val-panel val-clip px-6 py-2 border-l-4 border-valRed">
+                <span class="text-xs uppercase tracking-widest text-slate-400 block font-semibold">TIEMPO RESTANTE</span>
+                <span id="hud-timer" class="text-4xl font-bold font-valHeader tracking-wider text-white">30.0s</span>
+            </div>
+
+            <div class="text-center">
+                <h2 id="hud-mode-title" class="text-3xl font-valHeader font-bold uppercase tracking-widest text-valRed drop-shadow-[0_0_10px_rgba(255,70,85,0.5)]">GRIDSHOT</h2>
+                <p class="text-xs text-slate-300 uppercase tracking-wider">MODO DE ENTRENAMIENTO VALORANT</p>
+            </div>
+
+            <div class="flex gap-4">
+                <div class="val-panel val-clip px-5 py-2 border-r-2 border-valCyan text-right">
+                    <span class="text-xs uppercase tracking-widest text-slate-400 block font-semibold">PUNTAJE</span>
+                    <span id="hud-score" class="text-3xl font-bold font-valHeader text-valCyan">0</span>
+                </div>
+                <div class="val-panel val-clip px-5 py-2 border-r-2 border-valGreen text-right">
+                    <span id="hud-acc-label" class="text-xs uppercase tracking-widest text-slate-400 block font-semibold">PRECISIÓN</span>
+                    <span id="hud-accuracy" class="text-3xl font-bold font-valHeader text-valGreen">100%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center">
+            <span class="bg-valDark/80 border border-slate-700/80 text-slate-300 text-xs px-4 py-1.5 rounded-full uppercase tracking-widest">
+                <kbd class="px-2 py-0.5 bg-valRed text-white font-bold rounded">ESC</kbd> pausa
+                <span class="mx-2 text-slate-600">|</span>
+                <kbd class="px-2 py-0.5 bg-valRed text-white font-bold rounded">R</kbd> reintentar
+                <span class="mx-2 text-slate-600">|</span>
+                <kbd class="px-2 py-0.5 bg-valRed text-white font-bold rounded">M</kbd> menú
+                <span class="mx-2 text-slate-600">|</span>
+                <kbd class="px-2 py-0.5 bg-valGreen text-valDark font-bold rounded">F</kbd> finalizar
+            </span>
+        </div>
+    </div>
+
+    <!-- ============ PAUSE OVERLAY ============ -->
+    <div id="pause-overlay" class="fixed inset-0 z-[25] hidden flex-col items-center justify-center p-6 bg-valDark/70 backdrop-blur-sm flex">
+        <div class="val-panel max-w-md w-full p-8 rounded-xl border-2 border-valCyan text-center animate-fade-in">
+            <span class="text-valCyan font-bold tracking-widest uppercase text-xs pulse-slow"><i class="fa-solid fa-pause mr-1"></i> Sesión en pausa</span>
+            <h2 class="text-4xl font-valHeader font-bold uppercase tracking-wider text-white mt-2">ENTRENAMIENTO PAUSADO</h2>
+
+            <div class="grid grid-cols-3 gap-4 my-6">
+                <div class="bg-valDark p-3 rounded border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-400 font-semibold block">PUNTAJE</span>
+                    <span id="pause-score" class="text-2xl font-bold font-valHeader text-valCyan">0</span>
+                </div>
+                <div class="bg-valDark p-3 rounded border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-400 font-semibold block">TIEMPO</span>
+                    <span id="pause-time" class="text-2xl font-bold font-valHeader text-white">30.0s</span>
+                </div>
+                <div class="bg-valDark p-3 rounded border border-slate-800">
+                    <span class="text-[10px] uppercase text-slate-400 font-semibold block">PRECISIÓN</span>
+                    <span id="pause-acc" class="text-2xl font-bold font-valHeader text-valGreen">0%</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-3">
+                <button id="btn-resume" class="w-full val-clip-btn bg-valCyan hover:bg-cyan-400 text-valDark font-valHeader font-bold text-2xl tracking-widest py-3.5 transition-all shadow-[0_0_18px_rgba(0,240,255,0.35)]">
+                    <i class="fa-solid fa-play mr-1"></i> REANUDAR
+                </button>
+                <div class="flex gap-3">
+                    <button id="btn-pause-restart" class="flex-1 val-clip-btn bg-valRed hover:bg-red-600 text-white font-valHeader font-bold text-lg tracking-widest py-2.5 transition-all">
+                        <i class="fa-solid fa-rotate-right mr-1"></i> REINICIAR
+                    </button>
+                    <button id="btn-pause-finish" class="flex-1 val-clip-btn bg-valGreen hover:bg-emerald-500 text-valDark font-valHeader font-bold text-lg tracking-widest py-2.5 transition-all">
+                        <i class="fa-solid fa-flag-checkered mr-1"></i> FINALIZAR
+                    </button>
+                    <button id="btn-pause-quit" class="flex-1 val-clip-btn bg-valGray hover:bg-slate-700 text-white font-valHeader font-bold text-lg tracking-widest py-2.5 transition-all border border-slate-700">
+                        <i class="fa-solid fa-house mr-1"></i> MENÚ
+                    </button>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400 mt-4 uppercase tracking-wider">Haz clic en REANUDAR y vuelve a capturar el mouse · Finaliza con <kbd class="px-1.5 py-0.5 bg-valRed text-white font-bold rounded">F</kbd></p>
+        </div>
+    </div>
+
+    <!-- ============ MAIN MENU ============ -->
+    <div id="main-menu" class="absolute inset-0 z-30 bg-valDark/80 backdrop-blur-md flex flex-col overflow-y-auto">
+        <header class="border-b border-slate-800 bg-valGray/80 px-8 py-4 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-valRed flex items-center justify-center val-clip font-bold text-white font-valHeader text-xl">V</div>
+                <h1 class="text-2xl font-bold font-valHeader tracking-wider text-white">VALORANT <span class="text-valRed">AIM TRAINER</span></h1>
+            </div>
+
+            <nav class="flex gap-2">
+                <button id="tab-btn-scenarios" class="px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-valRed border-b-2 border-valRed">
+                    <i class="fa-solid fa-bullseye mr-2"></i>Ejercicios
+                </button>
+                <button id="tab-btn-sensitivity" class="px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-slate-400 hover:text-white border-b-2 border-transparent">
+                    <i class="fa-solid fa-sliders mr-2"></i>Sensibilidad & Mouse
+                </button>
+                <button id="tab-btn-crosshair" class="px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-slate-400 hover:text-white border-b-2 border-transparent">
+                    <i class="fa-solid fa-crosshairs mr-2"></i>Mira (Crosshair)
+                </button>
+                <button id="tab-btn-settings" class="px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-slate-400 hover:text-white border-b-2 border-transparent">
+                    <i class="fa-solid fa-gear mr-2"></i>Ajustes
+                </button>
+            </nav>
+        </header>
+
+        <div class="flex-1 p-6 lg:p-10 max-w-7xl w-full mx-auto flex flex-col justify-between">
+
+            <!-- TAB 1: SCENARIOS -->
+            <div id="tab-scenarios" class="tab-content space-y-6">
+                <div>
+                    <h2 class="text-3xl font-valHeader font-bold uppercase tracking-widest text-white">Selecciona Tu Rutina Táctica</h2>
+                    <p class="text-sm text-slate-400">Práctica diseñada para dominar el tiempo de reacción, micro-correcciones y tracking en Valorant.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Gridshot -->
+                    <div id="card-gridshot" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-valRed val-scn-active relative group overflow-hidden">
+                        <div class="absolute top-0 right-0 bg-valRed text-xs font-bold px-2 py-1 uppercase tracking-wider text-white val-clip">Popular</div>
+                        <div class="w-12 h-12 bg-valRed/10 text-valRed rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-border-all"></i>
+                        </div>
+                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">GRIDSHOT</h3>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                            3 objetivos fijos constantes en pantalla. Al destruir uno, reaparece otro inmediatamente. Excelente para Flicking y velocidad visual.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                            <span><i class="fa-regular fa-clock mr-1 text-valRed"></i> 15s – ∞</span>
+                            <span class="text-valGreen font-semibold">Flick & Speed</span>
+                        </div>
+                        <div class="mt-2 flex justify-between items-center text-xs">
+                            <span class="text-slate-500">TOP:</span>
+                            <span id="best-gridshot" class="text-valCyan font-bold">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Microflex -->
+                    <div id="card-microflex" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-slate-800 group">
+                        <div class="w-12 h-12 bg-valCyan/10 text-valCyan rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-compress"></i>
+                        </div>
+                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">MICROFLEX</h3>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                            Objetivos diminutos que aparecen muy cerca del centro de la pantalla. Simula las micro-correcciones de cabeza en tiroteos de Valorant.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                            <span><i class="fa-regular fa-clock mr-1 text-valCyan"></i> Precisión</span>
+                            <span class="text-valCyan font-semibold">Headshot Precision</span>
+                        </div>
+                        <div class="mt-2 flex justify-between items-center text-xs">
+                            <span class="text-slate-500">TOP:</span>
+                            <span id="best-microflex" class="text-valCyan font-bold">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Tracking -->
+                    <div id="card-tracking" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-slate-800 group">
+                        <div class="w-12 h-12 bg-valGreen/10 text-valGreen rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-arrows-spin"></i>
+                        </div>
+                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">SMOOTH TRACKING</h3>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                            Mantén la mira centrada de forma continua sobre un objetivo en movimiento errático. Puntúa por tiempo en objetivo y smoothness.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                            <span><i class="fa-solid fa-bolt mr-1 text-valGreen"></i> Smoothness</span>
+                            <span class="text-valGreen font-semibold">Mouse Control</span>
+                        </div>
+                        <div class="mt-2 flex justify-between items-center text-xs">
+                            <span class="text-slate-500">TOP:</span>
+                            <span id="best-tracking" class="text-valCyan font-bold">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Counter-Strafe -->
+                    <div id="card-counterstrafe" class="scenario-card cursor-pointer val-panel p-5 rounded-lg border-2 border-slate-800 group">
+                        <div class="w-12 h-12 bg-purple-500/10 text-purple-400 rounded-lg flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-person-running"></i>
+                        </div>
+                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-white">COUNTER-STRAFE BOT</h3>
+                        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                            Simula bots moviéndose en laterales de izquierda a derecha (A / D). Entrena el timing de disparo en movimiento de enemigos.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-slate-800 flex justify-between items-center text-xs text-slate-300">
+                            <span><i class="fa-solid fa-crosshairs mr-1 text-purple-400"></i> Movimiento</span>
+                            <span class="text-purple-400 font-semibold">Valorant Duels</span>
+                        </div>
+                        <div class="mt-2 flex justify-between items-center text-xs">
+                            <span class="text-slate-500">TOP:</span>
+                            <span id="best-counterstrafe" class="text-valCyan font-bold">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="val-panel p-4 rounded-lg flex items-center justify-between max-w-xl">
+                    <span class="text-sm font-semibold uppercase tracking-wider text-slate-300 mr-4">Duración de Sesión:</span>
+                    <div class="flex gap-2 flex-wrap">
+                        <button id="dur-15" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">15s</button>
+                        <button id="dur-30" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valRed text-white">30s</button>
+                        <button id="dur-60" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">60s</button>
+                        <button id="dur-120" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">120s</button>
+                        <button id="dur-inf" class="dur-btn px-4 py-1.5 text-sm font-bold rounded bg-valGray text-slate-400 hover:text-white">∞</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: SENSITIVITY -->
+            <div id="tab-sensitivity" class="tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-3xl font-valHeader font-bold uppercase tracking-widest text-white">Calculadora de Sensibilidad Valorant</h2>
+                    <p class="text-sm text-slate-400">Conversión matemática exacta usando el yaw real de Valorant (0.07 °/count). La rotación en el entrenador replica 1:1 tu sensibilidad del juego.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="val-panel p-6 rounded-lg space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold uppercase tracking-wider text-slate-300 mb-2">Sensibilidad en Valorant</label>
+                            <div class="flex items-center gap-4">
+                                <input type="number" id="input-val-sens" step="0.01" min="0.01" max="5.0" value="0.4"
+                                    class="bg-valDark border border-valRed/50 rounded p-3 text-xl font-bold font-valHeader text-valCyan focus:outline-none focus:border-valRed w-36">
+                                <input type="range" id="slider-val-sens" min="0.05" max="2.0" step="0.01" value="0.4" class="w-full accent-valRed cursor-pointer">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold uppercase tracking-wider text-slate-300 mb-2">DPI de Mouse</label>
+                            <select id="select-dpi" class="w-full bg-valDark border border-slate-700 rounded p-3 font-bold text-white focus:outline-none focus:border-valRed">
+                                <option value="400">400 DPI</option>
+                                <option value="800" selected>800 DPI</option>
+                                <option value="1200">1200 DPI</option>
+                                <option value="1600">1600 DPI</option>
+                                <option value="3200">3200 DPI</option>
+                                <option value="0">Personalizado ...</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">DPI personalizado</label>
+                            <input type="number" id="input-dpi-custom" min="100" max="20000" value="800"
+                                class="w-full bg-valDark border border-slate-700 rounded p-3 font-bold text-white focus:outline-none focus:border-valRed">
+                        </div>
+                    </div>
+
+                    <div class="val-panel p-6 rounded-lg flex flex-col justify-between border-l-4 border-valCyan">
+                        <h3 class="text-xl font-bold font-valHeader tracking-wider text-valCyan">ESTADÍSTICAS MOUSE / eDPI</h3>
+
+                        <div class="grid grid-cols-2 gap-4 my-4">
+                            <div class="bg-valDark/80 p-4 rounded border border-slate-800">
+                                <span class="text-xs uppercase text-slate-400 block font-semibold">eDPI Calculado</span>
+                                <span id="calc-edpi" class="text-3xl font-bold font-valHeader text-white">320</span>
+                                <span class="text-[10px] text-slate-500 block mt-1">(Sens × DPI)</span>
+                            </div>
+                            <div class="bg-valDark/80 p-4 rounded border border-slate-800">
+                                <span class="text-xs uppercase text-slate-400 block font-semibold">cm / 360° Giro</span>
+                                <span id="calc-cm360" class="text-3xl font-bold font-valHeader text-valGreen">40.8 cm</span>
+                                <span class="text-[10px] text-slate-500 block mt-1">Distancia real en mousepad</span>
+                            </div>
+                            <div class="bg-valDark/80 p-4 rounded border border-slate-800">
+                                <span class="text-xs uppercase text-slate-400 block font-semibold">pulgadas / 360°</span>
+                                <span id="calc-in360" class="text-3xl font-bold font-valHeader text-valCyan">16.07 in</span>
+                                <span class="text-[10px] text-slate-500 block mt-1">(in = cm / 2.54)</span>
+                            </div>
+                            <div class="bg-valDark/80 p-4 rounded border border-slate-800">
+                                <span class="text-xs uppercase text-slate-400 block font-semibold">cuentas / 360°</span>
+                                <span id="calc-counts" class="text-3xl font-bold font-valHeader text-valRed">12857</span>
+                                <span class="text-[10px] text-slate-500 block mt-1">counts totales al girar</span>
+                            </div>
+                        </div>
+
+                        <div class="text-xs text-slate-400 leading-relaxed bg-valDark/50 p-3 rounded">
+                            <i class="fa-solid fa-circle-info text-valCyan mr-1"></i>
+                            <strong>Nota Táctica:</strong> La mayoría de jugadores profesionales de Valorant (TenZ, Aspas) usan un eDPI entre <strong>200 y 350</strong>. La cámara usa el FOV horizontal real del juego (103°), así el tamaño y velocidad de los objetivos se perciben igual que en Valorant.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: CROSSHAIR -->
+            <div id="tab-crosshair" class="tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-3xl font-valHeader font-bold uppercase tracking-widest text-white">Personalización de Retículo (Crosshair)</h2>
+                    <p class="text-sm text-slate-400">Ajusta los parámetros visuales para replicar tu retícula del juego. Se guarda automáticamente.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <div class="val-panel p-6 rounded-lg space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Presets de Jugador</label>
+                            <select id="ch-preset" class="w-full bg-valDark border border-slate-700 rounded p-3 font-bold text-white focus:outline-none focus:border-valRed">
+                                <option value="custom">Personalizado</option>
+                                <option value="default">Default Valorant (Cian)</option>
+                                <option value="tenz">Estilo TenZ</option>
+                                <option value="aspas">Estilo Aspas</option>
+                                <option value="clasico">Clásico Verde</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Color de Retículo</label>
+                            <input type="color" id="ch-color-picker" value="#00f0ff" class="w-full h-10 bg-valDark rounded border border-slate-700 cursor-pointer">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Longitud de Línea (px)</label>
+                            <input type="range" id="ch-length" min="2" max="20" value="8" class="w-full accent-valRed">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Grosor de Línea (px)</label>
+                            <input type="range" id="ch-thickness" min="1" max="6" value="2" class="w-full accent-valRed">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Espaciado Centro (Offset px)</label>
+                            <input type="range" id="ch-gap" min="0" max="15" value="3" class="w-full accent-valRed">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Opacidad (0 - 1)</label>
+                            <input type="range" id="ch-opacity" min="0" max="1" step="0.05" value="1" class="w-full accent-valRed">
+                        </div>
+
+                        <div class="flex items-center justify-between pt-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Punto Central (Center Dot)</span>
+                            <input type="checkbox" id="ch-dot-toggle" checked class="w-5 h-5 accent-valRed cursor-pointer">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Contorno Negro</span>
+                            <input type="checkbox" id="ch-outline" class="w-5 h-5 accent-valRed cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="val-panel p-8 rounded-lg flex flex-col items-center justify-center min-h-[280px] bg-slate-900/90 relative border border-slate-700">
+                        <span class="text-xs font-bold uppercase tracking-widest text-slate-500 absolute top-3 left-4">Vista Previa</span>
+
+                        <div class="w-20 h-20 rounded-full border-4 border-valRed/30 flex items-center justify-center pointer-events-none">
+                            <div class="w-8 h-8 rounded-full bg-valRed/40"></div>
+                        </div>
+
+                        <div id="preview-crosshair-anchor" class="absolute">
+                            <div id="prev-ch-dot" class="absolute rounded-full"></div>
+                            <div id="prev-ch-top" class="absolute"></div>
+                            <div id="prev-ch-bottom" class="absolute"></div>
+                            <div id="prev-ch-left" class="absolute"></div>
+                            <div id="prev-ch-right" class="absolute"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: SETTINGS -->
+            <div id="tab-settings" class="tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-3xl font-valHeader font-bold uppercase tracking-widest text-white">Ajustes Generales</h2>
+                    <p class="text-sm text-slate-400">Audio, pantalla y notas de hardware.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="val-panel p-6 rounded-lg space-y-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm font-bold uppercase tracking-wider text-slate-300">Sonido</span>
+                                <p class="text-xs text-slate-500">Disparos, aciertos y ticks de tracking</p>
+                            </div>
+                            <input type="checkbox" id="chk-sound" checked class="w-5 h-5 accent-valRed cursor-pointer">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Volumen</label>
+                            <input type="range" id="vol" min="0" max="1" step="0.05" value="0.5" class="w-full accent-valRed">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-sm font-bold uppercase tracking-wider text-slate-300">Pantalla Completa</span>
+                                <p class="text-xs text-slate-500">Recomendado para inmersión (requiere clic)</p>
+                            </div>
+                            <button id="btn-fullscreen" class="val-clip-btn bg-valGray hover:bg-slate-700 text-white font-valHeader font-bold text-lg tracking-widest px-5 py-2 transition-all border border-slate-700">
+                                <i class="fa-solid fa-expand mr-1"></i> TOGGLE
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="val-panel p-6 rounded-lg border-l-4 border-valRed text-sm text-slate-400 leading-relaxed space-y-3">
+                        <p><i class="fa-solid fa-circle-info text-valCyan mr-1"></i><strong>Modo entrenamiento = puntero del mouse.</strong> Este entrenador necesita <strong>Pointer Lock</strong>, por lo que usa un navegador de escritorio (Chrome / Edge / Firefox).</p>
+                        <p><i class="fa-solid fa-mouse-pointer text-valGreen mr-1"></i> El movimiento del mouse replica el yaw de Valorant (<code>0.07 °/count × sens</code>) y la conversión cm/360 exacta, para que tu musculatura transfiera igual que en el juego.</p>
+                        <p><i class="fa-solid fa-floppy-disk text-valCyan mr-1"></i> Tu sensibilidad, DPI, mira y récords se guardan en este navegador automáticamente.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- START TRAINING -->
+            <div class="pt-6 border-t border-slate-800 flex justify-end">
+                <button id="btn-start" class="val-clip-btn bg-valRed hover:bg-red-600 text-white font-valHeader font-bold text-2xl tracking-widest px-12 py-4 shadow-[0_0_20px_rgba(255,70,85,0.4)] transition-all transform hover:scale-105 active:scale-95 flex items-center gap-3">
+                    <i class="fa-solid fa-play text-xl"></i> INICIAR ENTRENAMIENTO
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SUMMARY / RESULT MODAL ============ -->
+    <div id="summary-modal" class="fixed inset-0 z-40 bg-valDark/95 backdrop-blur-lg flex items-center justify-center p-6 hidden">
+        <div class="val-panel max-w-2xl w-full p-8 rounded-xl border-2 border-valRed space-y-6 relative animate-fade-in">
+            <div class="text-center border-b border-slate-800 pb-4 relative">
+                <span class="text-valRed font-bold tracking-widest uppercase text-xs">RESUMEN DE DESEMPEÑO TÁCTICO</span>
+                <div id="sum-record-badge" class="hidden absolute -top-3 right-0 bg-valGreen text-valDark text-xs font-bold px-3 py-1 val-clip uppercase tracking-wider">
+                    <i class="fa-solid fa-trophy mr-1"></i> Nuevo Récord Personal
+                </div>
+                <h2 id="sum-mode-title" class="text-4xl font-valHeader font-bold uppercase tracking-wider text-white mt-1">GRIDSHOT — COMPLETADO</h2>
+            </div>
+
+            <div class="grid grid-cols-3 gap-4 text-center">
+                <div class="bg-valDark p-4 rounded-lg border border-slate-800">
+                    <span class="text-xs uppercase text-slate-400 font-semibold block">SCORE FINAL</span>
+                    <span id="sum-score" class="text-4xl font-bold font-valHeader text-valCyan">0</span>
+                </div>
+                <div class="bg-valDark p-4 rounded-lg border border-slate-800">
+                    <span id="sum-acc-label" class="text-xs uppercase text-slate-400 font-semibold block">PRECISIÓN</span>
+                    <span id="sum-accuracy" class="text-4xl font-bold font-valHeader text-valGreen">0%</span>
+                </div>
+                <div class="bg-valDark p-4 rounded-lg border border-slate-800">
+                    <span id="sum-kps-label" class="text-xs uppercase text-slate-400 font-semibold block">KPS</span>
+                    <span id="sum-kps" class="text-4xl font-bold font-valHeader text-valRed">0.0</span>
+                </div>
+            </div>
+
+            <div class="bg-valDark/60 p-4 rounded-lg border border-slate-800">
+                <div id="sum-details-body" class="space-y-3"></div>
+            </div>
+
+            <div class="flex gap-4 pt-2">
+                <button id="btn-sum-restart" class="flex-1 val-clip-btn bg-valRed hover:bg-red-600 text-white font-valHeader font-bold text-xl tracking-widest py-3 transition-all">
+                    REINTENTAR <i class="fa-solid fa-rotate-right ml-1"></i>
+                </button>
+                <button id="btn-sum-menu" class="flex-1 val-clip-btn bg-valGray hover:bg-slate-700 text-white font-valHeader font-bold text-xl tracking-widest py-3 transition-all border border-slate-700">
+                    MENÚ PRINCIPAL <i class="fa-solid fa-house ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ 3D CANVAS ============ -->
+    <div id="canvas-container" class="w-full h-full absolute inset-0 z-0"></div>
+
+    <!-- ============ APP SCRIPTS (load order matters) ============ -->
+    <script src="js/config.js"></script>
+    <script src="js/state.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/targets.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

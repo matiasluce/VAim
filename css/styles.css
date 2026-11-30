@@ -1,0 +1,132 @@
+/* ============================================================
+   VALORANT Aim Trainer — Custom styles & animations
+   Tailwind utilities live in css/tailwind.css (generated); this file adds the
+   Valorant tactical aesthetics, components and effects.
+   ============================================================ */
+
+html, body {
+    height: 100%;
+}
+
+body {
+    font-family: 'Rajdhani', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+    background: #0f1923;
+}
+
+/* Force `.hidden` to always win over display utilities (flex/grid)
+   that may be present on the same element by default. */
+.hidden {
+    display: none !important;
+}
+
+/* ---- Valorant chopped corners ---- */
+.val-clip {
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+.val-clip-btn {
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+/* ---- Glassmorphism tactical panel ---- */
+.val-panel {
+    background: rgba(15, 25, 35, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 70, 85, 0.2);
+}
+
+/* ---- Scenario card active glow ---- */
+.scenario-card {
+    transition: transform .18s ease, border-color .18s ease;
+}
+
+.scenario-card:hover {
+    transform: translateY(-4px);
+}
+
+.val-scn-active {
+    box-shadow: 0 0 22px rgba(255, 70, 85, 0.25);
+    background: rgba(255, 70, 85, 0.06);
+}
+
+/* ---- Custom scrollbar (menu overflow) ---- */
+::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+::-webkit-scrollbar-track {
+    background: #0f1923;
+}
+::-webkit-scrollbar-thumb {
+    background: #ff4655;
+}
+
+/* ---- Crosshair hit marker (X) ---- */
+#hitmarker {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#hitmarker::before,
+#hitmarker::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 3px;
+    height: 15px;
+    background: #11eb83;
+    box-shadow: 0 0 6px rgba(17, 235, 131, 0.9);
+}
+
+#hitmarker::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+#hitmarker::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.hm-show {
+    animation: hm-fade 0.16s ease-out;
+}
+
+@keyframes hm-fade {
+    0%   { opacity: 0; transform: scale(0.5); }
+    20%  { opacity: 1; }
+    100% { opacity: 0; transform: scale(1.2); }
+}
+
+/* ---- Modal entrance ---- */
+.animate-fade-in {
+    animation: fade-in 0.28s ease-out;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Pause / resume pulse ---- */
+.pulse-slow {
+    animation: pulse-slow 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse-slow {
+    0%, 100% { opacity: 0.75; }
+    50%      { opacity: 1; }
+}
+
+/* ---- kbd chip ---- */
+kbd {
+    font-family: inherit;
+}

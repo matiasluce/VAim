@@ -1,0 +1,13 @@
+{
+  "name": "vaim",
+  "version": "1.0.0",
+  "description": "Entrenador de puntería estilo Aim Lab para VALORANT, en el navegador.",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve .",
+    "build:css": "tailwindcss -c tailwind.config.js -i css/tailwind.src.css -o css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}
