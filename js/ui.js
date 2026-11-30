@@ -25,7 +25,7 @@ Trainer.UI = (function () {
      * ---------------------------------------------------------- */
 
     function bind() {
-        ['scenarios', 'sensitivity', 'crosshair', 'settings'].forEach(function (t) {
+        ['scenarios', 'sensitivity', 'crosshair', 'history', 'settings'].forEach(function (t) {
             $('tab-btn-' + t).addEventListener('click', function () { switchTab(t); });
         });
 
@@ -50,6 +50,8 @@ Trainer.UI = (function () {
             if (parseInt($('select-dpi').value, 10) !== 0) $('select-dpi').value = 0;
             onDpiChange();
         });
+
+        Trainer.History.bind();
 
         // Sensitivity converter (other game -> Valorant)
         $('conv-game').addEventListener('change', updateConverter);
@@ -98,7 +100,9 @@ Trainer.UI = (function () {
         document.querySelectorAll('.tab-content').forEach(function (el) { el.classList.add('hidden'); });
         $('tab-' + name).classList.remove('hidden');
 
-        ['scenarios', 'sensitivity', 'crosshair', 'settings'].forEach(function (t) {
+        if (name === 'history') Trainer.History.refresh();
+
+        ['scenarios', 'sensitivity', 'crosshair', 'history', 'settings'].forEach(function (t) {
             const btn = $('tab-btn-' + t);
             btn.className = (t === name) ? CLASSES.tabBtnActive : CLASSES.tabBtnIdle;
         });

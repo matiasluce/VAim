@@ -33,9 +33,10 @@ Duraciones: 15 s, 30 s, 60 s, 120 s o práctica infinita (se termina desde la pa
 
 - Yaw de 0.07° por count a sensibilidad 1.0, con tu sensibilidad de VALORANT y tu DPI.
 - FOV horizontal fijo de 103°. El FOV vertical se calcula según la relación de aspecto.
+- Historial de sesiones por escenario, con gráfico de progreso, media móvil y tendencia. Se puede exportar e importar en JSON.
 - Conversor de sensibilidad desde CS2, Apex y Overwatch 2, con cm/360° y eDPI.
 - Mira personalizable (color, largo, grosor, separación, punto central, contorno).
-- Tu sensibilidad, la mira y los récords se guardan en `localStorage` del navegador.
+- Tu sensibilidad, la mira, los récords y el historial se guardan en `localStorage` del navegador.
 
 ## Estructura
 
@@ -49,12 +50,13 @@ css/
 js/
   config.js           Constantes y definición de escenarios
   state.js            Estado compartido
-  storage.js          Ajustes y récords (localStorage)
+  storage.js          Ajustes, récords e historial (localStorage)
   audio.js            Sonidos
   scene.js            Escena, cámara y renderer de Three.js
   targets.js          Objetivos y su comportamiento
   input.js            Mouse, teclado y Pointer Lock
   game.js             Ciclo de sesión y bucle principal
+  history.js          Pestaña de historial: gráfico, tabla, exportar/importar
   ui.js               Menús, HUD y resultados
   main.js             Arranque
 assets/               Fuentes e iconos

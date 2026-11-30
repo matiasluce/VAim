@@ -128,6 +128,9 @@
                 <button id="tab-btn-crosshair" class="px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-slate-400 hover:text-white border-b-2 border-transparent">
                     <i class="fa-solid fa-crosshairs mr-2"></i>Mira (Crosshair)
                 </button>
+                <button id="tab-btn-history" class="px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-slate-400 hover:text-white border-b-2 border-transparent">
+                    <i class="fa-solid fa-chart-line mr-2"></i>Historial
+                </button>
                 <button id="tab-btn-settings" class="px-5 py-2 font-bold uppercase tracking-wider text-sm transition-all text-slate-400 hover:text-white border-b-2 border-transparent">
                     <i class="fa-solid fa-gear mr-2"></i>Ajustes
                 </button>
@@ -396,6 +399,64 @@
                 </div>
             </div>
 
+            <!-- TAB: HISTORY -->
+            <div id="tab-history" class="tab-content hidden space-y-6">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-3xl font-valHeader font-bold uppercase tracking-widest text-white">Historial de Sesiones</h2>
+                        <p class="text-sm text-slate-400">Tu progreso por escenario. Los datos se guardan solo en este navegador: exporta una copia para no perderlos.</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <select id="hist-scn" class="bg-valDark border border-slate-700 rounded p-2 font-bold text-white focus:outline-none focus:border-valRed"></select>
+                        <select id="hist-metric" class="bg-valDark border border-slate-700 rounded p-2 font-bold text-white focus:outline-none focus:border-valRed">
+                            <option value="score">Puntaje</option>
+                            <option value="acc">Precisión / Time on target (%)</option>
+                            <option value="kps">KPS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-valDark/80 p-4 rounded border border-slate-800">
+                        <span class="text-xs uppercase text-slate-400 block font-semibold">Sesiones</span>
+                        <span id="hist-count" class="text-3xl font-bold font-valHeader text-white">0</span>
+                    </div>
+                    <div class="bg-valDark/80 p-4 rounded border border-slate-800">
+                        <span class="text-xs uppercase text-slate-400 block font-semibold">Mejor</span>
+                        <span id="hist-best" class="text-3xl font-bold font-valHeader text-valGreen">-</span>
+                    </div>
+                    <div class="bg-valDark/80 p-4 rounded border border-slate-800">
+                        <span class="text-xs uppercase text-slate-400 block font-semibold">Promedio (últ. 10)</span>
+                        <span id="hist-avg" class="text-3xl font-bold font-valHeader text-valCyan">-</span>
+                    </div>
+                    <div class="bg-valDark/80 p-4 rounded border border-slate-800">
+                        <span class="text-xs uppercase text-slate-400 block font-semibold">Tendencia</span>
+                        <span id="hist-trend" class="text-3xl font-bold font-valHeader text-white">-</span>
+                    </div>
+                </div>
+
+                <div class="val-panel p-4 rounded-lg relative">
+                    <canvas id="hist-chart" class="w-full block" style="height:260px"></canvas>
+                    <p id="hist-empty" class="hidden absolute inset-0 flex items-center justify-center text-slate-400 text-sm">Aún no hay sesiones de este escenario. Juega una para empezar el historial.</p>
+                </div>
+
+                <div class="val-panel p-4 rounded-lg overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs uppercase text-slate-400">
+                            <tr><th class="py-2 pr-4">Fecha</th><th class="pr-4">Puntaje</th><th class="pr-4">Precisión</th><th class="pr-4">KPS</th><th class="pr-4">Reacción</th><th>Sens / DPI</th></tr>
+                        </thead>
+                        <tbody id="hist-rows" class="text-slate-200"></tbody>
+                    </table>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="hist-export" type="button" class="text-xs font-bold uppercase tracking-wider border border-valCyan text-valCyan hover:bg-valCyan hover:text-valDark rounded px-4 py-2 transition-colors"><i class="fa-solid fa-download mr-1"></i> Exportar JSON</button>
+                    <button id="hist-import" type="button" class="text-xs font-bold uppercase tracking-wider border border-valCyan text-valCyan hover:bg-valCyan hover:text-valDark rounded px-4 py-2 transition-colors"><i class="fa-solid fa-upload mr-1"></i> Importar JSON</button>
+                    <button id="hist-clear" type="button" class="text-xs font-bold uppercase tracking-wider border border-valRed text-valRed hover:bg-valRed hover:text-white rounded px-4 py-2 transition-colors"><i class="fa-solid fa-trash mr-1"></i> Borrar historial</button>
+                    <input id="hist-file" type="file" accept="application/json,.json" class="hidden">
+                    <span id="hist-msg" class="text-xs text-slate-400"></span>
+                </div>
+            </div>
             <!-- TAB 4: SETTINGS -->
             <div id="tab-settings" class="tab-content hidden space-y-6">
                 <div>
@@ -499,6 +560,7 @@
     <script src="js/targets.js"></script>
     <script src="js/input.js"></script>
     <script src="js/game.js"></script>
+    <script src="js/history.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/main.js"></script>
 </body>
